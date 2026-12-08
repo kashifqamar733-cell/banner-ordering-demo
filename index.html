@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Custom Banner Ordering Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f2f2ef; --surface:#ffffff; --surface2:#ececea; --ink:#17191c; --muted:#5c6167;
+    --line:#d9d9d4; --accent:#d9480f; --accent-ink:#ffffff; --teal:#0e7569; --danger:#b42318;
+    --danger-bg:#fdf0ee; --ok-bg:#e9f6f2; --chip:#17191c; --chip-ink:#ffffff;
+    --shadow:0 10px 30px rgba(20,22,26,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121417; --surface:#1b1e23; --surface2:#24282e; --ink:#f2f2ee; --muted:#a7adb5;
+      --line:#33373f; --accent:#f06423; --accent-ink:#ffffff; --teal:#2cb8a4; --danger:#ff8a7a;
+      --danger-bg:#3a2320; --ok-bg:#17352f; --chip:#f2f2ee; --chip-ink:#17191c;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,sans-serif;font-size:16px;line-height:1.5}
+  button,[role="button"],select,input,textarea{font:inherit}
+  button,select,input:not([type="checkbox"]):not([type="radio"]),textarea{min-height:44px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+  h1,h2,h3{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing:.01em;margin:0}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .hero{padding:18px 0 8px}
+  .hero h1{font-size:clamp(38px,6vw,58px);line-height:.98;font-weight:700;text-transform:uppercase}
+  .hero h1 .accent{color:var(--accent)}
+  .hero p{max-width:640px;color:var(--muted);margin:10px 0 0;font-size:17px}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .hero-meta span{border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+  .tabs{display:flex;gap:6px;background:var(--surface);border:1.5px solid var(--ink);border-radius:12px;padding:5px;margin:22px 0;position:sticky;top:10px;z-index:20;box-shadow:var(--shadow)}
+  .tabs button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:10px 8px;font-weight:700;cursor:pointer;min-height:44px}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+  .tabs button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .view{display:none}
+  .view.active{display:block}
+  .order-grid{display:grid;grid-template-columns:1fr 400px;gap:22px;align-items:start}
+  @media (max-width:900px){.order-grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .card h2{font-size:24px;font-weight:600;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+  .step-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-family:"Barlow";font-size:15px;font-weight:700;flex:none}
+  .hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+  label.flabel{display:block;font-weight:600;margin:14px 0 6px;font-size:14.5px}
+  input[type="number"],input[type="text"],input[type="email"],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:10px 12px}
+  input.invalid{border-color:var(--danger);background:var(--danger-bg)}
+  .err{display:none;color:var(--danger);font-size:14px;font-weight:600;margin-top:6px}
+  .err.show{display:block}
+  .size-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+  .size-x{font-family:"Barlow Condensed";font-size:26px;padding-bottom:8px;color:var(--muted)}
+  .unit-note{font-size:13px;color:var(--muted);margin-top:4px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .presets button{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:40px}
+  .presets button:hover{border-color:var(--ink)}
+  .area-line{margin-top:14px;background:var(--surface2);border-radius:9px;padding:10px 14px;font-weight:600}
+  .area-line .mono{color:var(--accent)}
+  .mat-list{display:grid;gap:10px;margin-top:12px}
+  .mat-card{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:11px;padding:14px;cursor:pointer;min-height:44px}
+  .mat-card:hover{border-color:var(--ink)}
+  .mat-card.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .mat-card input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+  .mat-card .mname{font-weight:700;font-size:16.5px}
+  .mat-card .mdesc{color:var(--muted);font-size:14px}
+  .mat-card .mprice{margin-left:auto;text-align:right;flex:none}
+  .mat-card .mprice .mono{font-weight:700;font-size:17px}
+  .mat-card .mprice small{display:block;color:var(--muted)}
+  .fin-list{display:grid;gap:10px;margin-top:12px}
+  .fin-card{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:11px;padding:14px;cursor:pointer}
+  .fin-card.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .fin-card input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+  .fin-card .fname{font-weight:700}
+  .fin-card .fdesc{color:var(--muted);font-size:14px}
+  .fin-card .fprice{margin-left:auto;font-weight:700;flex:none;text-align:right}
+  .fin-card .fprice small{display:block;color:var(--muted);font-weight:500}
+  .drop{border:2px dashed var(--line);border-radius:11px;padding:22px;text-align:center;margin-top:12px;cursor:pointer;background:var(--surface2)}
+  .drop:hover,.drop.drag{border-color:var(--accent)}
+  .drop strong{display:block;font-size:17px}
+  .drop span{color:var(--muted);font-size:14px}
+  .file-ok{display:none;margin-top:12px;background:var(--ok-bg);border-radius:9px;padding:12px 14px;gap:12px;align-items:center}
+  .file-ok.show{display:flex}
+  .file-ok img{width:52px;height:52px;object-fit:cover;border-radius:6px;display:none}
+  .file-ok .fname{font-weight:700;word-break:break-all}
+  .file-ok .fmeta{color:var(--muted);font-size:13.5px}
+  .file-ok button{margin-left:auto;border:0;background:transparent;color:var(--danger);font-weight:700;cursor:pointer;padding:8px;min-height:40px}
+  textarea{resize:vertical;min-height:84px}
+  .checkline{display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;padding:6px 0}
+  .checkline input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin-top:2px}
+  .summary{position:sticky;top:86px}
+  @media (max-width:900px){.summary{position:static}}
+  .preview-box{background:var(--surface2);border-radius:10px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:190px;margin-top:12px;overflow:hidden}
+  .banner-prev{position:relative;background:repeating-linear-gradient(45deg,#e8e4da 0 10px,#ded8ca 10px 20px);border:2px solid #8a8378;display:flex;align-items:center;justify-content:center;color:#4c463c;font-weight:700;text-align:center;transition:width .25s,height .25s;font-size:13px;padding:6px}
+  @media (prefers-color-scheme: dark){.banner-prev{background:repeating-linear-gradient(45deg,#3a3f47 0 10px,#31363d 10px 20px);color:#e8e6df;border-color:#6b7280}}
+  .banner-prev .hem{position:absolute;inset:5px;border:1.5px dashed rgba(217,72,15,.85);pointer-events:none;display:none}
+  .banner-prev.hemmed .hem{display:block}
+  .banner-prev .pocket{position:absolute;left:0;right:0;height:14%;background:rgba(23,25,28,.28);display:none}
+  .banner-prev .pocket.top{top:0;border-bottom:2px solid rgba(23,25,28,.5)}
+  .banner-prev .pocket.bottom{bottom:0;border-top:2px solid rgba(23,25,28,.5)}
+  .banner-prev.pockets .pocket{display:block}
+  .eyelets{position:absolute;inset:0;display:none}
+  .banner-prev.eyelets-on .eyelets{display:block}
+  .eyelets i{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#f5f5f5 30%,#9a9a9a 32%,#666 70%);transform:translate(-50%,-50%)}
+  .dim-labels{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-top:8px;font-weight:600}
+  .lines{margin-top:14px;border-top:1.5px solid var(--line)}
+  .line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .line span:first-child{color:var(--muted)}
+  .line .mono{font-weight:700;white-space:nowrap}
+  .total-row{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px}
+  .total-row .tlabel{font-family:"Barlow Condensed";font-size:22px;text-transform:uppercase;font-weight:600}
+  .total-row .tval{font-family:"JetBrains Mono";font-size:30px;font-weight:700;color:var(--accent)}
+  .per-unit{font-size:13.5px;color:var(--muted);text-align:right}
+  .qty-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+  .qty-row button{width:44px;height:44px;border-radius:9px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer}
+  .qty-row .qv{font-family:"JetBrains Mono";font-size:19px;font-weight:700;min-width:34px;text-align:center}
+  .btn{display:block;width:100%;border:0;border-radius:11px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;min-height:52px}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-primary:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);margin-top:10px}
+  .btn-small{width:auto;padding:10px 16px;font-size:15px;min-height:44px}
+  .confirm{display:none;background:var(--ok-bg);border:1.5px solid var(--teal);border-radius:11px;padding:16px;margin-top:16px}
+  .confirm.show{display:block}
+  .confirm h3{font-size:21px;text-transform:uppercase}
+  .confirm p{margin:6px 0 0;font-size:14.5px}
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:900px){.admin-grid{grid-template-columns:1fr}}
+  .admin-grid .card{margin-bottom:0}
+  .admin-wrap{display:grid;gap:18px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 6px;border-bottom:1.5px solid var(--line)}
+  td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  td input[type="text"],td input[type="number"]{padding:8px;min-height:40px}
+  td input[type="checkbox"]{width:20px;height:20px;accent-color:var(--accent)}
+  .icon-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--danger);border-radius:8px;width:40px;height:40px;cursor:pointer;font-weight:700}
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media (max-width:520px){.field-grid{grid-template-columns:1fr}}
+  .notice{border:1.5px solid var(--teal);background:var(--ok-bg);border-radius:11px;padding:14px 16px;font-size:14.5px;margin-bottom:18px}
+  .notice strong{display:block}
+  code,pre{font-family:"JetBrains Mono",monospace}
+  pre{background:var(--chip);color:var(--chip-ink);border-radius:11px;padding:16px;overflow-x:auto;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .guide ol{padding-left:20px}
+  .guide li{margin-bottom:10px}
+  .formula{background:var(--surface2);border-radius:9px;padding:12px 14px;font-family:"JetBrains Mono";font-size:14px;margin:10px 0}
+  footer{color:var(--muted);font-size:13.5px;text-align:center;margin-top:34px}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(80px);background:var(--chip);color:var(--chip-ink);padding:12px 20px;border-radius:999px;font-weight:600;z-index:50;transition:transform .3s;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Custom <span class="accent">Banner</span> Ordering</h1>
+    <p>Configure your banner below — pick a size and material, add finishing, attach your artwork — and the price updates instantly as you go. No account needed.</p>
+    <div class="hero-meta">
+      <span>Printed to your exact size</span>
+      <span>Price updates live</span>
+      <span>Artwork checked on upload</span>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Page sections">
+    <button role="tab" aria-selected="true" data-view="order" id="tab-order">Order a banner</button>
+    <button role="tab" aria-selected="false" data-view="admin" id="tab-admin">Admin</button>
+    <button role="tab" aria-selected="false" data-view="guide" id="tab-guide">Hand-off guide</button>
+  </nav>
+  <section class="view active" id="view-order">
+    <div class="order-grid">
+      <div>
+        <div class="card">
+          <h2><span class="step-num">1</span> Size</h2>
+          <p class="hint">Enter your finished size in metres. Limits are set in Admin and checked as you type.</p>
+          <div class="size-row">
+            <div>
+              <label class="flabel" for="width">Width (m)</label>
+              <input type="number" id="width" step="0.1" min="0" value="2" inputmode="decimal" />
+            </div>
+            <div class="size-x">×</div>
+            <div>
+              <label class="flabel" for="height">Height (m)</label>
+              <input type="number" id="height" step="0.1" min="0" value="1" inputmode="decimal" />
+            </div>
+          </div>
+          <p class="err" id="sizeErr"></p>
+          <p class="unit-note" id="sizeLimits"></p>
+          <div class="presets" id="presets">
+            <button type="button" data-w="1" data-h="0.6">1 × 0.6 m</button>
+            <button type="button" data-w="2" data-h="1">2 × 1 m</button>
+            <button type="button" data-w="3" data-h="1">3 × 1 m</button>
+            <button type="button" data-w="4" data-h="1.5">4 × 1.5 m</button>
+            <button type="button" data-w="6" data-h="2">6 × 2 m</button>
+          </div>
+          <div class="area-line">Banner area: <span class="mono" id="areaOut">2.00 m²</span> &nbsp;·&nbsp; Perimeter: <span class="mono" id="perimOut">6.0 m</span></div>
+        </div>
+        <div class="card">
+          <h2><span class="step-num">2</span> Material</h2>
+          <p class="hint">Priced per square metre. The list and rates are maintained in Admin.</p>
+          <div class="mat-list" id="matList"></div>
+        </div>
+        <div class="card">
+          <h2><span class="step-num">3</span> Finishing</h2>
+          <p class="hint">Optional extras. Charges are set in Admin — new options like eyelets can be added there without code.</p>
+          <div class="fin-list" id="finList"></div>
+        </div>
+        <div class="card">
+          <h2><span class="step-num">4</span> Artwork</h2>
+          <p class="hint" id="uploadHint"></p>
+          <div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload artwork file">
+            <strong>Tap to upload artwork</strong>
+            <span>or drag &amp; drop your file here</span>
+          </div>
+          <input type="file" id="fileInput" hidden />
+          <p class="err" id="fileErr"></p>
+          <div class="file-ok" id="fileOk">
+            <img id="fileThumb" alt="" />
+            <div><div class="fname" id="fileName"></div><div class="fmeta" id="fileMeta"></div></div>
+            <button type="button" id="fileRemove">Remove</button>
+          </div>
+          <label class="flabel" for="notes">Artwork notes / guidelines (optional)</label>
+          <textarea id="notes" placeholder="e.g. Logo centred, dark blue background, text must stay 10 cm from the edges…"></textarea>
+          <label class="checkline"><input type="checkbox" id="designHelp" /> <span><strong>I don’t have finished artwork</strong> — please quote me for design help using the notes above.</span></label>
+        </div>
+        <div class="card">
+          <h2><span class="step-num">5</span> Your details</h2>
+          <div class="field-grid">
+            <div><label class="flabel" for="custName">Name</label><input type="text" id="custName" autocomplete="name" placeholder="Your name" /></div>
+            <div><label class="flabel" for="custEmail">Email</label><input type="email" id="custEmail" autocomplete="email" placeholder="you@example.com" /></div>
+          </div>
+          <p class="err" id="custErr"></p>
+        </div>
+      </div>
+      <div class="summary">
+        <div class="card">
+          <h2>Your banner</h2>
+          <div class="preview-box">
+            <div class="banner-prev" id="bannerPrev">
+              <span class="hem"></span><span class="pocket top"></span><span class="pocket bottom"></span>
+              <span class="eyelets" id="eyeletLayer"></span>
+              <span id="prevLabel">2 × 1 m</span>
+            </div>
+          </div>
+          <div class="dim-labels"><span id="dimW">Width 2 m</span><span id="dimH">Height 1 m</span></div>
+          <div class="lines" id="priceLines"></div>
+          <label class="flabel">Quantity</label>
+          <div class="qty-row">
+            <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+            <span class="qv" id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+          </div>
+          <div class="total-row"><span class="tlabel">Total</span><span class="tval" id="totalVal">£0.00</span></div>
+          <p class="per-unit" id="perUnit"></p>
+          <button class="btn btn-primary" id="orderBtn" style="margin-top:14px">Place order</button>
+          <div class="confirm" id="confirmBox">
+            <h3>Order received ✓</h3>
+            <p id="confirmText"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="view-admin">
+    <div class="notice"><strong>Demo admin — no password, no saving.</strong> Changes here update the customer page instantly so you can test pricing, but in this public demo they last only while this page is open. On the live PHP/MySQL build, the same screens save to the database.</div>
+    <div class="admin-wrap">
+      <div class="card">
+        <h2>General settings</h2>
+        <div class="field-grid">
+          <div><label class="flabel" for="setCurrency">Currency symbol</label><input type="text" id="setCurrency" maxlength="3" /></div>
+          <div><label class="flabel" for="setCurrencyCode">Currency code</label><input type="text" id="setCurrencyCode" maxlength="3" /></div>
+          <div><label class="flabel" for="setMinW">Min width (m)</label><input type="number" id="setMinW" step="0.1" min="0" /></div>
+          <div><label class="flabel" for="setMaxW">Max width (m)</label><input type="number" id="setMaxW" step="0.1" min="0" /></div>
+          <div><label class="flabel" for="setMinH">Min height (m)</label><input type="number" id="setMinH" step="0.1" min="0" /></div>
+          <div><label class="flabel" for="setMaxH">Max height (m)</label><input type="number" id="setMaxH" step="0.1" min="0" /></div>
+          <div><label class="flabel" for="setMaxUpload">Max artwork upload (MB)</label><input type="number" id="setMaxUpload" step="1" min="1" /></div>
+          <div><label class="flabel" for="setFormats">Allowed artwork formats (comma separated)</label><input type="text" id="setFormats" /></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Materials &amp; rates</h2>
+        <p class="hint">Rate is per square metre. Untick “Active” to hide a material from customers without deleting it.</p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Material</th><th>Description</th><th style="width:110px">Rate / m²</th><th style="width:64px">Active</th><th style="width:52px"></th></tr></thead>
+          <tbody id="matTable"></tbody>
+        </table>
+        </div>
+        <button class="btn btn-ghost btn-small" id="addMat" style="margin-top:14px">+ Add material</button>
+      </div>
+      <div class="card">
+        <h2>Finishing charges</h2>
+        <p class="hint">Charge type: <strong>per metre</strong> = charged on the banner perimeter · <strong>flat</strong> = once per banner · <strong>per eyelet</strong> = eyelets estimated every 50 cm around the edge.</p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Option</th><th>Description</th><th style="width:100px">Charge</th><th style="width:150px">Type</th><th style="width:64px">Active</th><th style="width:52px"></th></tr></thead>
+          <tbody id="finTable"></tbody>
+        </table>
+        </div>
+        <button class="btn btn-ghost btn-small" id="addFin" style="margin-top:14px">+ Add finishing option</button>
+      </div>
+      <div class="card">
+        <h2>Reset</h2>
+        <p class="hint">Restore the original sample rates, limits and options.</p>
+        <button class="btn btn-ghost btn-small" id="resetBtn" style="margin-top:12px">Reset to sample data</button>
+      </div>
+    </div>
+  </section>
+  <section class="view guide" id="view-guide">
+    <div class="card">
+      <h2>How the pricing works</h2>
+      <div class="formula">Total = Qty × [ (Width × Height × Material rate) + finishing charges ]</div>
+      <ol>
+        <li><strong>Area:</strong> width × height gives square metres, multiplied by the material’s rate per m².</li>
+        <li><strong>Hemmed edges</strong> are charged per metre of perimeter: 2 × (width + height).</li>
+        <li><strong>Pole pockets</strong> are a flat charge per banner. <strong>Eyelets</strong> are estimated every 50 cm around the edge and charged per eyelet.</li>
+        <li>Try it: a 2 × 1 m PVC banner with hemmed edges = 2 m² × £18.00 + 6 m × £1.20 = <strong>£43.20</strong>.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Maintaining the tables (Admin tab)</h2>
+      <ol>
+        <li>Change any rate, limit or charge in the Admin tab — the customer price updates immediately, no code editing.</li>
+        <li>Add a material or finishing option with the “+ Add” buttons; untick Active to hide one instead of deleting it.</li>
+        <li>Keep min/max sizes realistic for your printer’s media width — orders outside the limits are blocked with a message.</li>
+        <li>Artwork rules (max MB + allowed formats) live in General settings and are enforced on upload.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Deploying this on your PHP / MySQL site</h2>
+      <ol>
+        <li><strong>Keep this front-end.</strong> The configurator is one lightweight page (vanilla JS, no framework) — drop it into your existing site theme as-is.</li>
+        <li><strong>Create the tables</strong> below in MySQL and load them instead of the built-in sample data:</li>
+      </ol>
+      <pre>CREATE TABLE settings (k VARCHAR(60) PRIMARY KEY, v VARCHAR(120));
+CREATE TABLE materials (
+  id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120),
+  description VARCHAR(255), rate DECIMAL(8,2), active TINYINT DEFAULT 1);
+CREATE TABLE finishing_options (
+  id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120),
+  description VARCHAR(255), charge DECIMAL(8,2),
+  charge_type ENUM('perimeter','flat','eyelet'), active TINYINT DEFAULT 1);
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY, ref VARCHAR(20),
+  width DECIMAL(6,2), height DECIMAL(6,2), material_id INT,
+  finishing JSON, qty INT, total DECIMAL(10,2),
+  artwork_path VARCHAR(255), notes TEXT,
+  customer_name VARCHAR(120), customer_email VARCHAR(160),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);</pre>
+      <ol start="3">
+        <li><strong>Re-calculate the price on the server</strong> when an order is submitted — never trust the browser total. Recompute from the tables with the same formula, then store that figure.</li>
+        <li><strong>Validate twice:</strong> the page checks size limits and artwork format/size instantly for the shopper; repeat the same checks in PHP before saving the upload (store uploads outside the web root, with random filenames).</li>
+        <li><strong>Payments:</strong> pass the server-calculated total to Stripe or PayPal Checkout. Until that is wired, orders are saved as enquiries and confirmed by email.</li>
+        <li><strong>Admin:</strong> protect the admin screens with your existing site login; they are simple add/edit forms over the three tables above.</li>
+      </ol>
+    </div>
+  </section>
+  <footer>Sample rates are for demonstration — swap in your real materials, rates and currency from the Admin tab.</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  "use strict";
+  function sampleData(){
+    return {
+      settings:{ currency:"£", code:"GBP", minW:0.5, maxW:10, minH:0.3, maxH:3, maxUploadMB:25, formats:["pdf","ai","eps","jpg","jpeg","png"] },
+      materials:[
+        {id:1, name:"PVC Vinyl 440gsm", desc:"Everyday outdoor banner — waterproof, fade-resistant, our best seller.", rate:18, active:true},
+        {id:2, name:"Mesh PVC 340gsm", desc:"Perforated for windy spots — fences, scaffolding and building wraps.", rate:21, active:true},
+        {id:3, name:"Fabric Polyester 210gsm", desc:"Soft, lightweight and foldable — exhibitions and indoor displays.", rate:24, active:true},
+        {id:4, name:"Premium PVC 510gsm", desc:"Heavier, tougher stock for long-term outdoor use and crisp print.", rate:27, active:true}
+      ],
+      finishing:[
+        {id:1, name:"Hemmed edges", desc:"Edges folded and welded for strength — stops fraying outdoors.", charge:1.20, type:"perimeter", active:true},
+        {id:2, name:"Pole pockets", desc:"Sewn pockets top and bottom for a pole or scaffold tube.", charge:9.00, type:"flat", active:true},
+        {id:3, name:"Eyelets", desc:"Brass eyelets approx. every 50 cm for rope or bungee fixing.", charge:0.50, type:"eyelet", active:true}
+      ]
+    };
+  }
+  var state = sampleData();
+  var selectedMaterial = 1;
+  var selectedFinishing = {1:true, 2:false, 3:false};
+  var qty = 1;
+  var artwork = null;
+  var nextMatId = 5, nextFinId = 4;
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return state.settings.currency + n.toFixed(2); };
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  var tabBtns = document.querySelectorAll(".tabs button");
+  tabBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      tabBtns.forEach(function(x){ x.setAttribute("aria-selected","false"); });
+      b.setAttribute("aria-selected","true");
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+      $("view-" + b.getAttribute("data-view")).classList.add("active");
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+  function dims(){
+    var w = parseFloat($("width").value), h = parseFloat($("height").value);
+    return { w: isNaN(w)?0:w, h: isNaN(h)?0:h };
+  }
+  function eyeletCount(perim){ return Math.max(4, Math.round(perim / 0.5)); }
+  function finCharge(f, perim){
+    if(f.type === "perimeter") return f.charge * perim;
+    if(f.type === "eyelet") return f.charge * eyeletCount(perim);
+    return f.charge;
+  }
+  function finLabel(f){
+    if(f.type === "perimeter") return fmt(f.charge) + " / metre";
+    if(f.type === "eyelet") return fmt(f.charge) + " / eyelet";
+    return fmt(f.charge) + " flat";
+  }
+  function validateSize(){
+    var d = dims(), s = state.settings, msgs = [];
+    if(d.w < s.minW || d.w > s.maxW) msgs.push("Width must be between " + s.minW + " m and " + s.maxW + " m.");
+    if(d.h < s.minH || d.h > s.maxH) msgs.push("Height must be between " + s.minH + " m and " + s.maxH + " m.");
+    var err = $("sizeErr");
+    err.textContent = msgs.join(" ");
+    err.classList.toggle("show", msgs.length > 0);
+    $("width").classList.toggle("invalid", d.w < s.minW || d.w > s.maxW);
+    $("height").classList.toggle("invalid", d.h < s.minH || d.h > s.maxH);
+    return msgs.length === 0;
+  }
+  function renderMaterials(){
+    var list = $("matList"); list.innerHTML = "";
+    state.materials.filter(function(m){ return m.active; }).forEach(function(m){
+      var lab = document.createElement("label");
+      lab.className = "mat-card" + (m.id === selectedMaterial ? " selected" : "");
+      lab.innerHTML = '<input type="radio" name="material" />' +
+        '<span><span class="mname"></span><br/><span class="mdesc"></span></span>' +
+        '<span class="mprice"><span class="mono"></span><small>per m²</small></span>';
+      lab.querySelector(".mname").textContent = m.name;
+      lab.querySelector(".mdesc").textContent = m.desc;
+      lab.querySelector(".mono").textContent = fmt(m.rate);
+      lab.querySelector("input").checked = (m.id === selectedMaterial);
+      lab.querySelector("input").addEventListener("change", function(){ selectedMaterial = m.id; recalc(); });
+      list.appendChild(lab);
+    });
+    if(!state.materials.some(function(m){ return m.active && m.id === selectedMaterial; })){
+      var first = state.materials.filter(function(m){ return m.active; })[0];
+      selectedMaterial = first ? first.id : null;
+    }
+  }
+  function renderFinishing(){
+    var list = $("finList"); list.innerHTML = "";
+    state.finishing.filter(function(f){ return f.active; }).forEach(function(f){
+      var lab = document.createElement("label");
+      lab.className = "fin-card" + (selectedFinishing[f.id] ? " selected" : "");
+      lab.innerHTML = '<input type="checkbox" />' +
+        '<span><span class="fname"></span><br/><span class="fdesc"></span></span>' +
+        '<span class="fprice"><span class="fp"></span><small class="ft"></small></span>';
+      lab.querySelector(".fname").textContent = f.name;
+      lab.querySelector(".fdesc").textContent = f.desc;
+      lab.querySelector(".fp").textContent = fmt(f.charge);
+      lab.querySelector(".ft").textContent = f.type === "perimeter" ? "per metre of edge" : (f.type === "eyelet" ? "per eyelet" : "per banner");
+      var cb = lab.querySelector("input");
+      cb.checked = !!selectedFinishing[f.id];
+      cb.addEventListener("change", function(){ selectedFinishing[f.id] = cb.checked; recalc(); });
+      list.appendChild(lab);
+    });
+  }
+  function recalc(){
+    renderMaterials(); renderFinishing();
+    var ok = validateSize();
+    var d = dims(), s = state.settings;
+    var area = Math.max(0, d.w * d.h), perim = Math.max(0, 2 * (d.w + d.h));
+    $("areaOut").textContent = area.toFixed(2) + " m²";
+    $("perimOut").textContent = perim.toFixed(1) + " m";
+    $("sizeLimits").textContent = "Allowed: width " + s.minW + "–" + s.maxW + " m · height " + s.minH + "–" + s.maxH + " m";
+    $("uploadHint").textContent = "Print-ready files: " + s.formats.join(", ").toUpperCase() + " · max " + s.maxUploadMB + " MB. For best results supply artwork at 150 dpi at full size.";
+    var mat = state.materials.filter(function(m){ return m.id === selectedMaterial; })[0];
+    var lines = [];
+    var matCost = mat ? area * mat.rate : 0;
+    lines.push({label: (mat ? mat.name : "No material") + " — " + area.toFixed(2) + " m² × " + (mat ? fmt(mat.rate) : "—"), val: matCost});
+    var finTotal = 0;
+    state.finishing.filter(function(f){ return f.active && selectedFinishing[f.id]; }).forEach(function(f){
+      var c = finCharge(f, perim);
+      var detail = f.type === "perimeter" ? perim.toFixed(1) + " m × " + fmt(f.charge)
+                 : f.type === "eyelet" ? eyeletCount(perim) + " eyelets × " + fmt(f.charge)
+                 : "flat";
+      lines.push({label: f.name + " — " + detail, val: c});
+      finTotal += c;
+    });
+    var perBanner = matCost + finTotal;
+    var total = perBanner * qty;
+    var html = "";
+    lines.forEach(function(l){ html += '<div class="line"><span>' + l.label + '</span><span class="mono">' + fmt(l.val) + '</span></div>'; });
+    if(qty > 1) html += '<div class="line"><span>Quantity × ' + qty + '</span><span class="mono">' + fmt(total) + '</span></div>';
+    $("priceLines").innerHTML = html;
+    $("totalVal").textContent = fmt(total);
+    $("perUnit").textContent = qty > 1 ? fmt(perBanner) + " per banner · " + state.settings.code : "Price in " + state.settings.code + " · updates live as you type";
+    $("qtyVal").textContent = qty;
+    $("orderBtn").disabled = !ok || !mat;
+    var prev = $("bannerPrev");
+    var maxW = 300, maxH = 150;
+    var pw = 120, ph = 70;
+    if(d.w > 0 && d.h > 0){
+      var scale = Math.min(maxW / d.w, maxH / d.h);
+      pw = Math.max(60, Math.round(d.w * scale)); ph = Math.max(36, Math.round(d.h * scale));
+    }
+    prev.style.width = pw + "px"; prev.style.height = ph + "px";
+    $("prevLabel").textContent = (d.w || 0) + " × " + (d.h || 0) + " m";
+    $("dimW").textContent = "Width " + (d.w || 0) + " m";
+    $("dimH").textContent = "Height " + (d.h || 0) + " m";
+    prev.classList.toggle("hemmed", state.finishing.some(function(f){ return f.active && selectedFinishing[f.id] && /hem/i.test(f.name); }));
+    prev.classList.toggle("pockets", state.finishing.some(function(f){ return f.active && selectedFinishing[f.id] && /pole|pocket/i.test(f.name); }));
+    var hasEye = state.finishing.some(function(f){ return f.active && selectedFinishing[f.id] && f.type === "eyelet"; });
+    prev.classList.toggle("eyelets-on", hasEye);
+    var layer = $("eyeletLayer"); layer.innerHTML = "";
+    if(hasEye){
+      var pos = [[6,10],[50,10],[94,10],[6,90],[50,90],[94,90],[6,50],[94,50]];
+      pos.forEach(function(p){ var i = document.createElement("i"); i.style.left = p[0] + "%"; i.style.top = p[1] + "%"; layer.appendChild(i); });
+    }
+  }
+  $("width").addEventListener("input", recalc);
+  $("height").addEventListener("input", recalc);
+  document.querySelectorAll("#presets button").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("width").value = b.getAttribute("data-w");
+      $("height").value = b.getAttribute("data-h");
+      recalc();
+    });
+  });
+  $("qtyMinus").addEventListener("click", function(){ if(qty > 1){ qty--; recalc(); } });
+  $("qtyPlus").addEventListener("click", function(){ if(qty < 100){ qty++; recalc(); } });
+  var drop = $("drop"), fileInput = $("fileInput");
+  drop.addEventListener("click", function(){ fileInput.click(); });
+  drop.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); } });
+  ["dragover","dragenter"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("drag"); }); });
+  ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
+  drop.addEventListener("drop", function(e){ if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+  fileInput.addEventListener("change", function(){ if(fileInput.files.length) handleFile(fileInput.files[0]); });
+  function handleFile(file){
+    var err = $("fileErr");
+    var ext = (file.name.split(".").pop() || "").toLowerCase();
+    var maxBytes = state.settings.maxUploadMB * 1024 * 1024;
+    if(state.settings.formats.indexOf(ext) === -1){
+      err.textContent = "“" + file.name + "” is a ." + ext.toUpperCase() + " file — allowed formats are " + state.settings.formats.join(", ").toUpperCase() + ".";
+      err.classList.add("show"); clearFile(); return;
+    }
+    if(file.size > maxBytes){
+      err.textContent = "“" + file.name + "” is " + (file.size/1024/1024).toFixed(1) + " MB — the limit is " + state.settings.maxUploadMB + " MB. Please compress it or send a download link in the notes.";
+      err.classList.add("show"); clearFile(); return;
+    }
+    err.classList.remove("show");
+    artwork = { name: file.name, size: file.size, url: null };
+    if(file.type.indexOf("image/") === 0){
+      var reader = new FileReader();
+      reader.onload = function(){ artwork.url = reader.result; showFile(); };
+      reader.readAsDataURL(file);
+    } else { showFile(); }
+  }
+  function showFile(){
+    if(!artwork) return;
+    $("fileName").textContent = artwork.name;
+    $("fileMeta").textContent = (artwork.size/1024/1024).toFixed(2) + " MB · passed format & size checks ✓";
+    var th = $("fileThumb");
+    if(artwork.url){ th.src = artwork.url; th.style.display = "block"; } else { th.style.display = "none"; }
+    $("fileOk").classList.add("show");
+  }
+  function clearFile(){
+    artwork = null; fileInput.value = "";
+    $("fileOk").classList.remove("show");
+  }
+  $("fileRemove").addEventListener("click", clearFile);
+  $("orderBtn").addEventListener("click", function(){
+    var name = $("custName").value.trim(), email = $("custEmail").value.trim();
+    var cerr = $("custErr");
+    if(!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      cerr.textContent = "Please add your name and a valid email so we can confirm the order.";
+      cerr.classList.add("show"); $("custName").focus(); return;
+    }
+    cerr.classList.remove("show");
+    if(!artwork && !$("designHelp").checked && !$("notes").value.trim()){
+      toast("Tip: no artwork attached — add a file, notes, or tick design help. Order still placed as an enquiry.");
+    }
+    var ref = "BNR-" + Math.random().toString(36).slice(2,7).toUpperCase();
+    var d = dims();
+    var mat = state.materials.filter(function(m){ return m.id === selectedMaterial; })[0];
+    $("confirmText").textContent = "Reference " + ref + " — " + qty + " × " + (mat ? mat.name : "") + " banner, " + d.w + " × " + d.h + " m, total " + $("totalVal").textContent + ". A confirmation would normally be emailed to " + email + ". In the live build this order is saved to MySQL and the total re-checked on the server before payment.";
+    $("confirmBox").classList.add("show");
+    $("confirmBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+  function bindSettings(){
+    var s = state.settings;
+    $("setCurrency").value = s.currency; $("setCurrencyCode").value = s.code;
+    $("setMinW").value = s.minW; $("setMaxW").value = s.maxW;
+    $("setMinH").value = s.minH; $("setMaxH").value = s.maxH;
+    $("setMaxUpload").value = s.maxUploadMB; $("setFormats").value = s.formats.join(", ");
+  }
+  function num(id, fallback){ var v = parseFloat($(id).value); return isNaN(v) ? fallback : v; }
+  function settingsChanged(){
+    var s = state.settings;
+    s.currency = $("setCurrency").value || "£";
+    s.code = ($("setCurrencyCode").value || "GBP").toUpperCase();
+    s.minW = num("setMinW", s.minW); s.maxW = num("setMaxW", s.maxW);
+    s.minH = num("setMinH", s.minH); s.maxH = num("setMaxH", s.maxH);
+    s.maxUploadMB = Math.max(1, num("setMaxUpload", s.maxUploadMB));
+    s.formats = $("setFormats").value.split(",").map(function(x){ return x.trim().toLowerCase().replace(/^\./,""); }).filter(Boolean);
+    if(!s.formats.length) s.formats = ["pdf"];
+    recalc();
+  }
+  ["setCurrency","setCurrencyCode","setMinW","setMaxW","setMinH","setMaxH","setMaxUpload","setFormats"].forEach(function(id){
+    $(id).addEventListener("input", settingsChanged);
+  });
+  function renderAdminTables(){
+    var mt = $("matTable"); mt.innerHTML = "";
+    state.materials.forEach(function(m){
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td><input type="text" data-f="name" /></td><td><input type="text" data-f="desc" /></td>' +
+        '<td><input type="number" step="0.5" min="0" data-f="rate" /></td>' +
+        '<td><input type="checkbox" data-f="active" /></td>' +
+        '<td><button type="button" class="icon-btn" aria-label="Delete material">✕</button></td>';
+      tr.querySelector('[data-f="name"]').value = m.name;
+      tr.querySelector('[data-f="desc"]').value = m.desc;
+      tr.querySelector('[data-f="rate"]').value = m.rate;
+      tr.querySelector('[data-f="active"]').checked = m.active;
+      tr.querySelectorAll("input").forEach(function(inp){
+        inp.addEventListener("input", function(){
+          var f = inp.getAttribute("data-f");
+          if(f === "rate") m.rate = Math.max(0, parseFloat(inp.value) || 0);
+          else if(f === "active") m.active = inp.checked;
+          else m[f] = inp.value;
+          recalc();
+        });
+      });
+      tr.querySelector(".icon-btn").addEventListener("click", function(){
+        state.materials = state.materials.filter(function(x){ return x.id !== m.id; });
+        delete selectedFinishing[m.id];
+        renderAdminTables(); recalc(); toast("Material removed");
+      });
+      mt.appendChild(tr);
+    });
+    var ft = $("finTable"); ft.innerHTML = "";
+    state.finishing.forEach(function(f){
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td><input type="text" data-f="name" /></td><td><input type="text" data-f="desc" /></td>' +
+        '<td><input type="number" step="0.1" min="0" data-f="charge" /></td>' +
+        '<td><select data-f="type"><option value="perimeter">Per metre (perimeter)</option><option value="flat">Flat per banner</option><option value="eyelet">Per eyelet</option></select></td>' +
+        '<td><input type="checkbox" data-f="active" /></td>' +
+        '<td><button type="button" class="icon-btn" aria-label="Delete finishing option">✕</button></td>';
+      tr.querySelector('[data-f="name"]').value = f.name;
+      tr.querySelector('[data-f="desc"]').value = f.desc;
+      tr.querySelector('[data-f="charge"]').value = f.charge;
+      tr.querySelector('[data-f="type"]').value = f.type;
+      tr.querySelector('[data-f="active"]').checked = f.active;
+      tr.querySelectorAll("input,select").forEach(function(inp){
+        inp.addEventListener("input", function(){
+          var k = inp.getAttribute("data-f");
+          if(k === "charge") f.charge = Math.max(0, parseFloat(inp.value) || 0);
+          else if(k === "active") f.active = inp.checked;
+          else f[k] = inp.value;
+          recalc();
+        });
+      });
+      tr.querySelector(".icon-btn").addEventListener("click", function(){
+        state.finishing = state.finishing.filter(function(x){ return x.id !== f.id; });
+        delete selectedFinishing[f.id];
+        renderAdminTables(); recalc(); toast("Finishing option removed");
+      });
+      ft.appendChild(tr);
+    });
+  }
+  $("addMat").addEventListener("click", function(){
+    state.materials.push({id: nextMatId++, name:"New material", desc:"Describe it here", rate:20, active:true});
+    renderAdminTables(); recalc(); toast("Material added — edit its name and rate");
+  });
+  $("addFin").addEventListener("click", function(){
+    var id = nextFinId++;
+    state.finishing.push({id:id, name:"New finishing", desc:"Describe it here", charge:5, type:"flat", active:true});
+    renderAdminTables(); recalc(); toast("Finishing option added");
+  });
+  $("resetBtn").addEventListener("click", function(){
+    state = sampleData(); selectedMaterial = 1; selectedFinishing = {1:true, 2:false, 3:false}; qty = 1;
+    nextMatId = 5; nextFinId = 4; clearFile();
+    bindSettings(); renderAdminTables(); recalc(); toast("Sample data restored");
+  });
+  bindSettings();
+  renderAdminTables();
+  recalc();
+})();
+</script>
+</body>
+</html>
